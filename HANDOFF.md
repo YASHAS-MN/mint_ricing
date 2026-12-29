@@ -26,6 +26,7 @@ Focus mode on the compass, a flute tuner, larger gaps, coloured borders, termina
 - **Drop-down:** a separate GNOME Terminal server with its own app id on a Hyprland special workspace. Its own small dconf database, `magellandrop`, is meant to hide the title bar: `DCONF_PROFILE=~/.config/magellan-drop/profile dconf write /org/gnome/terminal/legacy/headerbar '@mb false'`. The installer does not do this step.
 - **Dial:** one C file, a 420 px shared-memory surface on the bottom layer, no GPU context. It wakes once a minute, or when music, windows or signals change. Music bars come from cava, only while something plays and the dial is visible. Position and GitHub name are in `dial.conf`.
 - **Lock screen:** `switch.py` edits only the `lockscreen*` sections of Noctalia's settings and adds a local widget plugin. Noctalia still does the locking and the password check. `draw.py` makes the pictures from the dial's look.
+- **Volume and brightness:** `magellan-level` sleeps on PulseAudio events and the kernel's backlight events, so it catches keys, knobs, the bar and apps. It has no surface while hidden, ignores other outputs and the first 3 seconds after login. `on.sh` turns off only `osd.kinds.volume_output` and `osd.kinds.brightness` in Noctalia (`osd.kinds.volume` must stay on: it also carries the microphone popup). `off.sh` restores both. This is an experiment the owner is still judging.
 - **Noctalia:** see `reference/noctalia/changed-keys.md`.
 
 ## Known limits
@@ -34,6 +35,7 @@ Focus mode on the compass, a flute tuner, larger gaps, coloured borders, termina
 - The dial's code face reads GitHub's public page, which may change; it then keeps the last good data.
 - The hexagon monitor on the home screen is a separate widget and is not in this repository. The reference files still start it.
 - `install.sh` was tested in an empty home folder with stand-ins for Hyprland and Noctalia, not on a second real computer.
+- The volume compass has not been tested across a login, a sound server restart, or with an external monitor's own brightness.
 - Not pressed by hand by the assistant that built them: Super+Tab and Super+Shift+S.
 
 ## Open ideas

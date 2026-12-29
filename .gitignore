@@ -7,3 +7,5 @@ __pycache__/
 *.backup*
 *.bak*
 .env*
+config/magellan-level/magellan-level
+before.txt*

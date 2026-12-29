@@ -7,13 +7,13 @@ set -euo pipefail
 dry=0; case "${1:-}" in "") ;; --dry-run) dry=1 ;; *) echo "use: install.sh [--dry-run]" >&2; exit 2 ;; esac
 here=$(dirname "$(readlink -f "$0")"); conf="$HOME/.config"; state="$HOME/.local/state/magellan"
 backup="$state/backup-$(date +%Y%m%d-%H%M%S)"; list="$state/installed.txt"
-parts=(magellan-dial magellan-slices magellan-windows)
+parts=(magellan-dial magellan-slices magellan-windows magellan-level)
 hypr="$conf/hypr/hyprland.conf"; line='source = ~/.config/hypr/magellan.conf'
 
 missing=()
 for c in gcc wayland-scanner pkg-config python3 hyprctl noctalia fastfetch; do command -v "$c" >/dev/null || missing+=("$c"); done
 if command -v pkg-config >/dev/null; then
-  for l in wayland-client wayland-egl egl glesv2 gbm xkbcommon freetype2 fontconfig libjpeg; do pkg-config --exists "$l" || missing+=("lib:$l"); done
+  for l in wayland-client wayland-egl egl glesv2 gbm xkbcommon freetype2 fontconfig libjpeg libpulse; do pkg-config --exists "$l" || missing+=("lib:$l"); done
 fi
 if (( ${#missing[@]} )); then echo "Missing: ${missing[*]}  (see Requirements in README.md)"; (( dry )) || exit 1; fi
 
@@ -66,6 +66,7 @@ Left for you, because they change things you may have set yourself:
                   DCONF_PROFILE=~/.config/magellan-drop/profile dconf write /org/gnome/terminal/legacy/headerbar "@mb false"
   btop            choose the theme "magellan" in its menu
   Lock screen     ~/.config/magellan-lock/on.sh    (undo: off.sh)
+  Volume popup    ~/.config/magellan-level/on.sh   (undo: off.sh)
   Noctalia        reference/noctalia/changed-keys.md
   Compass         ~/.config/magellan-dial/dial.conf  (position and GitHub name)
 T

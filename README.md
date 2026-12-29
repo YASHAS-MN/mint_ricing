@@ -10,6 +10,7 @@ A quiet, see-through Hyprland desktop built around a compass. Everything opens w
 | Drop-down terminal | `config/magellan-drop` | A normal GNOME Terminal that slides in from the top |
 | Compass dial | `config/magellan-dial` | Home-screen widget with four faces: your day, screen time, code, music (C, drawn on the CPU) |
 | Lock screen | `config/magellan-lock` | The compass on Noctalia's own lock screen |
+| Volume and brightness | `config/magellan-level` | A small compass that appears when a level changes, instead of a slider (C) |
 | btop theme | `config/btop/themes` | Matching colours |
 | Terminal look | `terminal/magellan-profile.dconf` | One GNOME Terminal profile |
 | Shortcuts | `config/hypr-magellan.conf` | All of the wiring, in one file |
@@ -31,7 +32,7 @@ Built and used with these versions; others are untested.
 
 - Linux Mint 27, Hyprland 0.53.3, Noctalia 5.8.0, a 1920x1080 screen at 144 Hz
 - gcc 15.2, wayland-scanner, pkg-config, wayland-protocols
-- Development files for wayland, EGL, GLES, gbm, xkbcommon, freetype2, fontconfig and libjpeg (on Mint: `libwayland-dev libegl-dev libgles-dev libgbm-dev libxkbcommon-dev libfreetype-dev libfontconfig-dev libjpeg-turbo8-dev`). HarfBuzz and libsystemd are used without their development files
+- Development files for wayland, EGL, GLES, gbm, xkbcommon, freetype2, fontconfig, libpulse and libjpeg (on Mint: `libwayland-dev libegl-dev libgles-dev libgbm-dev libxkbcommon-dev libfreetype-dev libfontconfig-dev libjpeg-turbo8-dev libpulse-dev`). HarfBuzz and libsystemd are used without their development files
 - Python 3.14 with Pillow 12.1, fastfetch 2.57, GNOME Terminal 3.58, cava, curl
 - Fonts: Zekton (compass text), FiraCode Nerd Font (terminal). Neither is included
 
