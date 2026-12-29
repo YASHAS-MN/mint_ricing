@@ -1,0 +1,22 @@
+[/]
+audible-bell=false
+background-color='#120c1f'
+background-transparency-percent=41
+bold-color-same-as-fg=true
+cursor-background-color='#ffd479'
+cursor-colors-set=true
+cursor-foreground-color='#120c1f'
+cursor-shape='ibeam'
+default-size-columns=76
+font='FiraCode Nerd Font 12'
+foreground-color='#e6defa'
+highlight-background-color='#3b2a63'
+highlight-colors-set=true
+highlight-foreground-color='#ffffff'
+palette=['#1d1433', '#ff6b8b', '#7fe0a8', '#ffd479', '#8f7bff', '#c678ff', '#5fd7ff', '#cfc4e8', '#7a6a9c', '#ff8fa8', '#a3f0c3', '#ffe3a3', '#ab9bff', '#dba6ff', '#94e6ff', '#ffffff']
+text-blink-mode='always'
+use-system-font=false
+use-theme-colors=false
+use-theme-transparency=false
+use-transparent-background=true
+visible-name='Magellan'

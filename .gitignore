@@ -1,0 +1,9 @@
+config/magellan-dial/magellan-dial
+config/magellan-slices/magellan-slices
+config/magellan-windows/magellan-windows
+before.toml*
+preview.png
+__pycache__/
+*.backup*
+*.bak*
+.env*

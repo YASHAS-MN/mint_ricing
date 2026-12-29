@@ -1,0 +1,19 @@
+id = "magellan/compass"
+name = "Magellan Compass"
+version = "1.0.0"
+plugin_api = 63
+author = "magellan"
+license = "MIT"
+description = "The home-screen compass for the lock screen. It only draws: it never sees the keyboard or the password."
+
+[[desktop_widget]]
+id = "face"
+entry = "face.luau"
+
+[[desktop_widget]]
+id = "needle"
+entry = "needle.luau"
+
+[[desktop_widget]]
+id = "center"
+entry = "center.luau"
