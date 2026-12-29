@@ -4,6 +4,7 @@ set -euo pipefail
 dry=0; case "${1:-}" in "") ;; --dry-run) dry=1 ;; *) echo "use: uninstall.sh [--dry-run]" >&2; exit 2 ;; esac
 conf="$HOME/.config"; state="$HOME/.local/state/magellan"; list="$state/installed.txt"; hypr="$conf/hypr/hyprland.conf"
 [ -f "$list" ] || { echo "Nothing to remove: install.sh has not been run for this user."; exit 0; }
+if [ -e /usr/share/backgrounds/magellan/login.png ]; then echo "The login screen still uses the compass. First run: sudo $conf/magellan-login/login-off.sh" >&2; (( dry )) || exit 1; fi
 away="$state/removed-$(date +%Y%m%d-%H%M%S)"
 if [ -e "$conf/magellan-lock/before.toml" ]; then echo "Lock screen: back to the old one"; (( dry )) || bash "$conf/magellan-lock/off.sh"; fi
 if [ -f "$hypr" ] && grep -q '^source = ~/.config/hypr/magellan.conf$' "$hypr"; then
@@ -11,7 +12,6 @@ if [ -f "$hypr" ] && grep -q '^source = ~/.config/hypr/magellan.conf$' "$hypr"; 
 fi
 if [ -e "$conf/magellan-level/before.txt" ]; then echo "Volume popup: back to the old one"; (( dry )) || bash "$conf/magellan-level/off.sh"; fi
 if [ -e "$conf/magellan-panels/before.json" ]; then echo "Bar and popups: back to the old ones"; (( dry )) || bash "$conf/magellan-panels/off.sh"; fi
-if [ -e /usr/share/backgrounds/magellan/login.png ]; then echo "The login screen still uses the compass. First run: sudo $conf/magellan-login/login-off.sh" >&2; (( dry )) || exit 1; fi
 while IFS= read -r f; do
   [ -e "$f" ] || continue
   old=""; for b in "$state"/backup-*; do if [ -e "$b$f" ]; then old="$b$f"; break; fi; done       # the oldest copy is the original
