@@ -67,6 +67,8 @@ Left for you, because they change things you may have set yourself:
   btop            choose the theme "magellan" in its menu
   Lock screen     ~/.config/magellan-lock/on.sh    (undo: off.sh)
   Volume popup    ~/.config/magellan-level/on.sh   (undo: off.sh)
+  Bar and popups  ~/.config/magellan-panels/on.sh  (undo: off.sh)
+  Login screen    sudo ~/.config/magellan-login/login-on.sh  (undo: login-off.sh)
   Noctalia        reference/noctalia/changed-keys.md
   Compass         ~/.config/magellan-dial/dial.conf  (position and GitHub name)
 T

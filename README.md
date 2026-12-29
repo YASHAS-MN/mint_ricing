@@ -11,6 +11,9 @@ A quiet, see-through Hyprland desktop built around a compass. Everything opens w
 | Compass dial | `config/magellan-dial` | Home-screen widget with four faces: your day, screen time, code, music (C, drawn on the CPU) |
 | Lock screen | `config/magellan-lock` | The compass on Noctalia's own lock screen |
 | Volume and brightness | `config/magellan-level` | A small compass that appears when a level changes, instead of a slider (C) |
+| Bar and popups | `config/magellan-panels` | Violet colours for Noctalia, and soft blur behind its popups only |
+| Logo | `config/magellan-logo` | The compass star, for the bar and the dock |
+| Login screen | `config/magellan-login` | Optional: a still compass behind Mint's own login box. Needs sudo, so it is never installed for you |
 | btop theme | `config/btop/themes` | Matching colours |
 | Terminal look | `terminal/magellan-profile.dconf` | One GNOME Terminal profile |
 | Shortcuts | `config/hypr-magellan.conf` | All of the wiring, in one file |

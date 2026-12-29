@@ -27,6 +27,8 @@ Focus mode on the compass, a flute tuner, larger gaps, coloured borders, termina
 - **Dial:** one C file, a 420 px shared-memory surface on the bottom layer, no GPU context. It wakes once a minute, or when music, windows or signals change. Music bars come from cava, only while something plays and the dial is visible. Position and GitHub name are in `dial.conf`.
 - **Lock screen:** `switch.py` edits only the `lockscreen*` sections of Noctalia's settings and adds a local widget plugin. Noctalia still does the locking and the password check. `draw.py` makes the pictures from the dial's look.
 - **Volume and brightness:** `magellan-level` sleeps on PulseAudio events and the kernel's backlight events, so it catches keys, knobs, the bar and apps. It has no surface while hidden, ignores other outputs and the first 3 seconds after login. `on.sh` turns off only `osd.kinds.volume_output` and `osd.kinds.brightness` in Noctalia (`osd.kinds.volume` must stay on: it also carries the microphone popup). `off.sh` restores both. This is an experiment the owner is still judging.
+- **Bar and popups:** `magellan-panels/on.sh` installs the colour scheme (`~/.config/noctalia/palettes/Magellan.json`), applies `look.tsv` key by key and saves the old values to `before.json`; `off.sh` restores them. Popups float instead of being attached, because attached ones inherit the bar's transparency. Blur is a Hyprland layer rule for `noctalia-panel` only; the bar, dock and windows keep theirs.
+- **Login screen:** slick-greeter, one picture and one config file. It cannot show a moving compass. Scripts are ready; the owner runs them.
 - **Noctalia:** see `reference/noctalia/changed-keys.md`.
 
 ## Known limits
@@ -36,6 +38,7 @@ Focus mode on the compass, a flute tuner, larger gaps, coloured borders, termina
 - The hexagon monitor on the home screen is a separate widget and is not in this repository. The reference files still start it.
 - `install.sh` was tested in an empty home folder with stand-ins for Hyprland and Noctalia, not on a second real computer.
 - The volume compass has not been tested across a login, a sound server restart, or with an external monitor's own brightness.
+- The login screen was tested in slick-greeter's test mode only.
 - Not pressed by hand by the assistant that built them: Super+Tab and Super+Shift+S.
 
 ## Open ideas
@@ -43,4 +46,5 @@ Focus mode on the compass, a flute tuner, larger gaps, coloured borders, termina
 - Title cards: a small line naming the film for three seconds when a cinema wallpaper appears.
 - One living accent: the compass arc and hexagon outlines take one colour from the wallpaper.
 - Wallpapers that follow the time of day.
-- Boot and login screen in the same look. Needs the owner's password, so prepare it as a script with an undo.
+- Boot splash in the same look. Needs the owner's password, so prepare it as a script with an undo.
+- Own popups in place of Noctalia's: its colours, corners, outlines, opacity and placement are settings, but the layout (icon column, cards, rows, filled pink disconnect button) is built in.

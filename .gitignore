@@ -9,3 +9,4 @@ __pycache__/
 .env*
 config/magellan-level/magellan-level
 before.txt*
+before.json*
