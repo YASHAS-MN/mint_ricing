@@ -25,7 +25,7 @@ class Layer:
         a = s.p[..., 3:]; rgb = np.divide(s.p[..., :3], a, out=np.zeros((N, N, 3)), where=a > 0)
         Image.fromarray((cl(np.dstack([rgb, a[..., 0]])) * 255 + .5).astype("uint8"), "RGBA").save(out + name, optimize=True)
 def conf():
-    v = {"latitude": 0.0, "longitude": 0.0}
+    v = {"latitude": 25.15, "longitude": 82.5}
     try:
         for l in open(os.path.expanduser("~/.config/magellan-dial/dial.conf")):
             k, _, x = l.partition("=")

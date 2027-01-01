@@ -10,3 +10,11 @@ __pycache__/
 config/magellan-level/magellan-level
 before.txt*
 before.json*
+
+config/magellan-atlas/magellan-atlas
+config/desktop-widget/magellan-monitor
+*.pyc
+benchmark-*.json
+*.log
+*.tar.gz
+*.zip

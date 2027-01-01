@@ -7,13 +7,13 @@ set -euo pipefail
 dry=0; case "${1:-}" in "") ;; --dry-run) dry=1 ;; *) echo "use: install.sh [--dry-run]" >&2; exit 2 ;; esac
 here=$(dirname "$(readlink -f "$0")"); conf="$HOME/.config"; state="$HOME/.local/state/magellan"
 backup="$state/backup-$(date +%Y%m%d-%H%M%S)"; list="$state/installed.txt"
-parts=(magellan-dial magellan-slices magellan-windows magellan-level)
+parts=(magellan-dial magellan-slices magellan-windows magellan-level magellan-atlas)
 hypr="$conf/hypr/hyprland.conf"; line='source = ~/.config/hypr/magellan.conf'
 
 missing=()
 for c in gcc wayland-scanner pkg-config python3 hyprctl noctalia fastfetch; do command -v "$c" >/dev/null || missing+=("$c"); done
 if command -v pkg-config >/dev/null; then
-  for l in wayland-client wayland-egl egl glesv2 gbm xkbcommon freetype2 fontconfig libjpeg libpulse; do pkg-config --exists "$l" || missing+=("lib:$l"); done
+  for l in wayland-client wayland-egl egl glesv2 gbm xkbcommon freetype2 fontconfig libjpeg libpulse cairo wayland-cursor pangocairo json-c glib-2.0; do pkg-config --exists "$l" || missing+=("lib:$l"); done
 fi
 if (( ${#missing[@]} )); then echo "Missing: ${missing[*]}  (see Requirements in README.md)"; (( dry )) || exit 1; fi
 
@@ -26,6 +26,13 @@ put() {   # put <file in the repository> <destination>
   mv "$2.new" "$(readlink -m "$2")"
   grep -qxF "$2" "$list" || echo "$2" >> "$list"
 }
+
+# The monitor requires a locally supplied image; never download or bundle it.
+if [[ -r "${MAGELLAN_TUX_PNG:-$HOME/.conky/victorConky/LinuxLarge.png}" ]]; then
+  parts+=(desktop-widget)
+else
+  echo "Optional native monitor: no local Tux PNG; skipping its build."
+fi
 
 old=0; [ -f "$conf/hypr/productivity.conf" ] && grep -q '^bind.*magellan-slices' "$conf/hypr/productivity.conf" && old=1
 if (( ! dry )); then
@@ -41,12 +48,12 @@ fi
 echo "Files:"
 while IFS= read -r -d '' f; do
   r=${f#"$from/"}
-  case "$r" in hypr-magellan.conf) continue ;; magellan-dial/dial.conf) [ -e "$conf/$r" ] && { echo "  keep     $conf/$r"; continue; } ;; esac
+  case "$r" in */preview.png|*/test-power.c) continue ;; hypr-magellan.conf) continue ;; magellan-dial/dial.conf) [ -e "$conf/$r" ] && { echo "  keep     $conf/$r"; continue; } ;; esac
   put "$f" "$conf/$r"
 done < <(find "$from" -type f -print0 | sort -z)
 
 echo "Hyprland:"
-if (( old )); then echo "  productivity.conf already has these shortcuts, so nothing is added"
+if (( old )); then echo "  productivity.conf already has these shortcuts, so no wiring is added; check reference/hypr for new components"
 else
   put "$from/hypr-magellan.conf" "$conf/hypr/magellan.conf"
   if [ ! -f "$hypr" ]; then echo "  no hyprland.conf found; add this line yourself: $line"
@@ -66,9 +73,10 @@ Left for you, because they change things you may have set yourself:
                   DCONF_PROFILE=~/.config/magellan-drop/profile dconf write /org/gnome/terminal/legacy/headerbar "@mb false"
   btop            choose the theme "magellan" in its menu
   Lock screen     ~/.config/magellan-lock/on.sh    (undo: off.sh)
-  Volume popup    ~/.config/magellan-level/on.sh   (undo: off.sh)
+  Level/AC popup  ~/.config/magellan-level/on.sh   (undo: off.sh)
   Bar and popups  ~/.config/magellan-panels/on.sh  (undo: off.sh)
   Login screen    sudo ~/.config/magellan-login/login-on.sh  (undo: login-off.sh)
+  Boot splash     optional separate boot/magellan/preflight.sh; see its README (never auto-installed)
   Noctalia        reference/noctalia/changed-keys.md
   Compass         ~/.config/magellan-dial/dial.conf  (position and GitHub name)
 T

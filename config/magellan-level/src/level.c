@@ -1,4 +1,4 @@
-// Magellan level: volume and brightness as a small compass, in place of a slider popup.
+// Magellan level: volume, brightness and AC charger events in a small compass.
 // Sleeps until PulseAudio/PipeWire or the kernel announces a change. While hidden there is no surface at all.
 #define _GNU_SOURCE
 #include <errno.h>
@@ -24,6 +24,7 @@
 #include <pulse/pulseaudio.h>
 #include <wayland-client.h>
 #include "layer-shell.h"
+#include "power.h"
 
 #define N 184                    // canvas; the ring is 150 across
 #define C (N / 2.0f)
@@ -86,16 +87,49 @@ static void base_init(void) {                    // glass that fades out softly,
     for (int i = 0; i < 60; i++) { bool big = i % 15 == 0; float a = i * .10471976f, s = sinf(a), k = -cosf(a), in = big ? R - 8 : R - 4.5f; line(C + s * in, C + k * in, C + s * R, C + k * R, big ? 3.4f : 2.8f, BLACK, .3f); line(C + s * in, C + k * in, C + s * R, C + k * R, big ? 1.6f : 1.1f, big ? WHITE : PURPLE, big ? .9f : .7f); }
     memcpy(base, cv, sizeof cv);
 }
-enum { VOLUME, LIGHT };
+enum { VOLUME, LIGHT, CHARGE };
+static PowerState power = {-1, -1};
+static bool charge_online;
+static bool charge_has_percent;
+static void power_icon(float x, float y, bool connected, Rgb c) {
+    if (connected) {
+        // angular lightning bolt, drawn with the same antialiased strokes
+        line(x + 2, y - 9, x - 5, y + 1, 1.8f, c, .95f);
+        line(x - 5, y + 1, x + 1, y + 1, 1.8f, c, .95f);
+        line(x + 1, y + 1, x - 1, y + 9, 1.8f, c, .95f);
+        line(x - 1, y + 9, x + 6, y - 2, 1.8f, c, .95f);
+        line(x + 6, y - 2, x, y - 2, 1.8f, c, .95f);
+        line(x, y - 2, x + 2, y - 9, 1.8f, c, .95f);
+    } else {
+        // unplugged plug: two prongs, body and disconnected cable
+        line(x - 4, y - 8, x - 4, y - 2, 1.6f, c, .95f);
+        line(x + 4, y - 8, x + 4, y - 2, 1.6f, c, .95f);
+        line(x - 7, y - 2, x + 7, y - 2, 1.6f, c, .95f);
+        line(x - 7, y - 2, x - 7, y + 4, 1.6f, c, .95f);
+        line(x + 7, y - 2, x + 7, y + 4, 1.6f, c, .95f);
+        line(x - 7, y + 4, x + 7, y + 4, 1.6f, c, .95f);
+        line(x, y + 4, x, y + 9, 1.6f, c, .95f);
+        line(x + 10, y - 7, x + 15, y - 12, 1.5f, c, .95f);
+    }
+}
 static int kind; static bool muted; static float shown, target;      // 1 is 100 %
 static void paint(uint32_t *out, float alpha) {
     memcpy(cv, base, sizeof cv); bool dim = kind == VOLUME && muted; float v = cl(shown, 0, 2), al = dim ? .32f : 1, a = fminf(v, 1) * 360, r = R - 14;
+    Rgb accent = kind == CHARGE && !charge_online ? PURPLE : AMBER;
     arc(C, C, r, 1, 0, 360, PURPLE, .16f);
-    if (a > .4f) { arc(C, C, r, 5, 0, a, BLACK, .34f); arc(C, C, r, 2.4f, 0, a, dim ? SOFT : AMBER, al); }
+    if (a > .4f) { arc(C, C, r, 5, 0, a, BLACK, .34f); arc(C, C, r, 2.4f, 0, a, dim ? SOFT : accent, al); }
     if (v > 1.001f) arc(C, C, r, 2.4f, 0, (v - 1) * 360, CYAN, al);
-    if (v > .001f) { float q = v * 6.2831853f, x1 = C + sinf(q) * r, y1 = C - cosf(q) * r; line(x1, y1, x1, y1, 7, BLACK, .4f); line(x1, y1, x1, y1, 5, dim ? SOFT : v > 1.001f ? CYAN : AMBER, dim ? .55f : 1); }
-    char b[8]; snprintf(b, sizeof b, "%d", (int)lroundf(target * 100)); text(C, C + 9, b, 33, dim ? SOFT : WHITE, dim ? .6f : 1);
-    Rgb ic = dim ? SOFT : v > 1.001f ? CYAN : AMBER; if (kind == VOLUME) speaker(C - 1, C + 28, muted, ic, dim ? .75f : .95f); else sunny(C, C + 28, ic, .95f);
+    if (v > .001f) { float q = v * 6.2831853f, x1 = C + sinf(q) * r, y1 = C - cosf(q) * r; line(x1, y1, x1, y1, 7, BLACK, .4f); line(x1, y1, x1, y1, 5, dim ? SOFT : v > 1.001f ? CYAN : accent, dim ? .55f : 1); }
+    if (kind == CHARGE) {
+        char b[8] = "AC";
+        if (charge_has_percent) snprintf(b, sizeof b, "%d%%", (int)lroundf(target * 100));
+        power_icon(C, C - 32, charge_online, accent);
+        text(C, C + 9, b, 29, WHITE, 1);
+        text(C, C + 29, charge_online ? "CONNECTED" : "UNPLUGGED", 11, accent, 1);
+    } else {
+        char b[8]; snprintf(b, sizeof b, "%d", (int)lroundf(target * 100)); text(C, C + 9, b, 33, dim ? SOFT : WHITE, dim ? .6f : 1);
+        Rgb ic = dim ? SOFT : v > 1.001f ? CYAN : AMBER; if (kind == VOLUME) speaker(C - 1, C + 28, muted, ic, dim ? .75f : .95f); else sunny(C, C + 28, ic, .95f);
+    }
     float *p = &cv[0][0][0]; for (int i = 0; i < N * N; i++, p += 4) { uint32_t z = 0; const int sh[4] = {16, 8, 0, 24}; for (int k = 0; k < 4; k++) z |= (uint32_t)(cl(p[k] * alpha, 0, 1) * 255 + .5f) << sh[k]; out[i] = z; }
 }
 
@@ -113,7 +147,11 @@ static const struct wl_registry_listener reg_l = {reg, nop};
 static double born; static bool verbose;
 static void show(int k, float from, float to) {
     if (mono() - born < 3) return;               // levels being restored at login are not news
-    if (verbose) printf("%s %.0f%%%s\n", k ? "brightness" : "volume", to * 100, !k && muted ? " muted" : ""), fflush(stdout);
+    if (verbose) {
+        if (k == CHARGE) printf("charger %s (battery %d%%)\n", charge_online ? "connected" : "unplugged", power.percent);
+        else printf("%s %.0f%%%s\n", k == LIGHT ? "brightness" : "volume", to * 100, k == VOLUME && muted ? " muted" : "");
+        fflush(stdout);
+    }
     if (!surf || kind != k) shown = from;
     kind = k; target = to; touched = mono(); dirty = true; if (surf) return;
     surf = wl_compositor_create_surface(comp); ls = zwlr_layer_shell_v1_get_layer_surface(shell, surf, NULL, 3, "magellan-level"); zwlr_layer_surface_v1_add_listener(ls, &ls_l, NULL);
@@ -156,10 +194,35 @@ static void sound(void) { if (pc) { pa_context_set_state_callback(pc, NULL, NULL
 static char light[300]; static long lmax, lnow = -1;
 static long num(const char *f) { char p[340]; long v = -1; snprintf(p, sizeof p, "%s/%s", light, f); FILE *h = fopen(p, "r"); if (h) { if (fscanf(h, "%ld", &v) != 1) v = -1; fclose(h); } return v; }
 static void uevent(pa_mainloop_api *a, pa_io_event *e, int fd, pa_io_event_flags_t f, void *u) {
-    (void)a; (void)e; (void)f; (void)u; char b[4096]; ssize_t n; bool hit = false; while ((n = recv(fd, b, sizeof b - 1, MSG_DONTWAIT)) > 0) { b[n] = 0; if (strstr(b, "/backlight/") || strstr(b, strrchr(light, '/') + 1)) hit = true; }
-    if (!hit) return;
-    long v = num("brightness"), was = lnow; if (v < 0 || v == was) return;
-    lnow = v; if (was >= 0 && labs(v - was) * 400 >= lmax) show(LIGHT, was / (float)lmax, v / (float)lmax);
+    (void)a; (void)e; (void)f; (void)u;
+    char b[8192]; ssize_t n; bool light_hit = false, power_hit = false;
+    // The netlink packet contains NUL-separated properties, not one C string.
+    while ((n = recv(fd, b, sizeof b - 1, MSG_DONTWAIT)) > 0) {
+        b[n] = 0;
+        for (size_t i = 0; i < (size_t)n; i += strlen(b + i) + 1) {
+            if (!strcmp(b + i, "SUBSYSTEM=power_supply")) power_hit = true;
+            if (!strcmp(b + i, "SUBSYSTEM=backlight")) light_hit = true;
+            if (i == 0 && strstr(b, "/backlight/")) light_hit = true;
+        }
+    }
+    if (n < 0 && errno == ENOBUFS) power_hit = light_hit = true;
+    if (light_hit && lmax > 0) {
+        long v = num("brightness"), was = lnow;
+        if (v >= 0 && v != was) {
+            lnow = v;
+            if (was >= 0 && labs(v - was) * 400 >= lmax) show(LIGHT, was / (float)lmax, v / (float)lmax);
+        }
+    }
+    if (power_hit) {
+        PowerState next = power_read_state("/sys/class/power_supply");
+        if (power_transition(&power, next)) {
+            charge_online = power.online == 1;
+            charge_has_percent = power.percent >= 0;
+            float pct = charge_has_percent ? power.percent / 100.f : 0.f;
+            // Both states use the same existing popup and short lifetime.
+            show(CHARGE, pct, pct);
+        }
+    }
 }
 static void way(pa_mainloop_api *a, pa_io_event *e, int fd, pa_io_event_flags_t f, void *u) { (void)a; (void)e; (void)fd; (void)u; if ((f & (PA_IO_EVENT_ERROR | PA_IO_EVENT_HANGUP)) || wl_display_dispatch(dpy) < 0) quit = true; }
 static void stop(int s) { (void)s; quit = true; }
@@ -167,7 +230,10 @@ static void stop(int s) { (void)s; quit = true; }
 int main(int argc, char **argv) {
     font_open(); base_init();
     if (argc > 5 && !strcmp(argv[1], "--render")) {          // --render file volume|brightness percent muted(0|1): draws off screen
-        kind = *argv[3] == 'b'; shown = target = atof(argv[4]) / 100; muted = atoi(argv[5]); uint32_t *o = malloc(N * N * 4); double t = mono(); for (int i = 0; i < 50; i++) paint(o, 1); printf("paint %.2f ms\n", (mono() - t) * 20); FILE *f = fopen(argv[2], "wb"); if (!f) return 1; fwrite(o, 4, N * N, f); return fclose(f);
+        kind = !strcmp(argv[3], "charge") ? CHARGE : !strcmp(argv[3], "brightness") ? LIGHT : VOLUME;
+        shown = target = cl(atof(argv[4]) / 100, 0, kind == VOLUME ? 2 : 1);
+        muted = atoi(argv[5]); charge_online = atoi(argv[5]) != 0;
+        charge_has_percent = atof(argv[4]) >= 0; uint32_t *o = malloc(N * N * 4); double t = mono(); for (int i = 0; i < 50; i++) paint(o, 1); printf("paint %.2f ms\n", (mono() - t) * 20); FILE *f = fopen(argv[2], "wb"); if (!f) return 1; fwrite(o, 4, N * N, f); return fclose(f);
     }
     double life = argc > 2 && !strcmp(argv[1], "--for") ? atof(argv[2]) : 0; verbose = life > 0; born = mono();                                 // --for seconds: a short trial that reports what it saw
     const char *rt = getenv("XDG_RUNTIME_DIR"); char p[300]; snprintf(p, sizeof p, "%s/magellan-level.lock", rt ? rt : "/tmp"); int lock = open(p, O_RDWR | O_CREAT | O_CLOEXEC, 0600); if (lock < 0 || flock(lock, LOCK_EX | LOCK_NB)) die("already running");
@@ -178,7 +244,10 @@ int main(int argc, char **argv) {
     struct wl_shm_pool *pool = wl_shm_create_pool(shm, fd, one * 3); for (int i = 0; i < 3; i++) { bufs[i].px = map + i * N * N; bufs[i].b = wl_shm_pool_create_buffer(pool, i * one, N, N, N * 4, WL_SHM_FORMAT_ARGB8888); wl_buffer_add_listener(bufs[i].b, &buf_l, &bufs[i].busy); } wl_shm_pool_destroy(pool); close(fd);
     ml = pa_mainloop_new(); api = pa_mainloop_get_api(ml); api->io_new(api, wl_display_get_fd(dpy), PA_IO_EVENT_INPUT, way, NULL); sound();
     glob_t g; if (!glob("/sys/class/backlight/*", 0, NULL, &g) && g.gl_pathc) { snprintf(light, sizeof light, "%s", g.gl_pathv[0]); lmax = num("max_brightness"); lnow = num("brightness"); } globfree(&g);
-    struct sockaddr_nl nl = {.nl_family = AF_NETLINK, .nl_groups = 1}; int nf = lmax > 0 ? socket(AF_NETLINK, SOCK_DGRAM | SOCK_CLOEXEC | SOCK_NONBLOCK, NETLINK_KOBJECT_UEVENT) : -1; if (nf >= 0 && !bind(nf, (void *)&nl, sizeof nl)) api->io_new(api, nf, PA_IO_EVENT_INPUT, uevent, NULL);
+    struct sockaddr_nl nl = {.nl_family = AF_NETLINK, .nl_groups = 1}; power = power_read_state("/sys/class/power_supply"); // read initial state silently
+    int nf = socket(AF_NETLINK, SOCK_DGRAM | SOCK_CLOEXEC | SOCK_NONBLOCK, NETLINK_KOBJECT_UEVENT);
+    if (nf >= 0 && !bind(nf, (void *)&nl, sizeof nl)) api->io_new(api, nf, PA_IO_EVENT_INPUT, uevent, NULL);
+    else { if (nf >= 0) close(nf); fprintf(stderr, "magellan-level: kernel power/backlight events unavailable\n"); }
     while (!quit) {
         wl_display_dispatch_pending(dpy); double n = mono(), to = tick(); if (retry && n >= retry) sound();
         if (retry) to = to < 0 ? retry - n : fmin(to, retry - n);
@@ -190,3 +259,4 @@ int main(int argc, char **argv) {
     }
     hide(); wl_display_flush(dpy); if (life) printf("frames %ld\n", frames); return 0;
 }
+

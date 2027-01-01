@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Magellan
+Description=A compass finding north
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/magellan
+ScriptFile=/usr/share/plymouth/themes/magellan/magellan.script

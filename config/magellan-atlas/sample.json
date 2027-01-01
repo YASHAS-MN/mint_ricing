@@ -1,0 +1,479 @@
+[
+  {
+    "modmask": 64,
+    "key": "Q",
+    "keycode": 0,
+    "dispatcher": "exec",
+    "arg": "gnome-terminal",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 64,
+    "key": "C",
+    "keycode": 0,
+    "dispatcher": "killactive",
+    "arg": "",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 64,
+    "key": "1",
+    "keycode": 0,
+    "dispatcher": "workspace",
+    "arg": "1",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 64,
+    "key": "2",
+    "keycode": 0,
+    "dispatcher": "workspace",
+    "arg": "2",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 64,
+    "key": "3",
+    "keycode": 0,
+    "dispatcher": "workspace",
+    "arg": "3",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 64,
+    "key": "4",
+    "keycode": 0,
+    "dispatcher": "workspace",
+    "arg": "4",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 64,
+    "key": "5",
+    "keycode": 0,
+    "dispatcher": "workspace",
+    "arg": "5",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 64,
+    "key": "6",
+    "keycode": 0,
+    "dispatcher": "workspace",
+    "arg": "6",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 64,
+    "key": "7",
+    "keycode": 0,
+    "dispatcher": "workspace",
+    "arg": "7",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 64,
+    "key": "8",
+    "keycode": 0,
+    "dispatcher": "workspace",
+    "arg": "8",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 64,
+    "key": "9",
+    "keycode": 0,
+    "dispatcher": "workspace",
+    "arg": "9",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 64,
+    "key": "0",
+    "keycode": 0,
+    "dispatcher": "workspace",
+    "arg": "10",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 65,
+    "key": "1",
+    "keycode": 0,
+    "dispatcher": "movetoworkspace",
+    "arg": "1",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 65,
+    "key": "2",
+    "keycode": 0,
+    "dispatcher": "movetoworkspace",
+    "arg": "2",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 65,
+    "key": "3",
+    "keycode": 0,
+    "dispatcher": "movetoworkspace",
+    "arg": "3",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 65,
+    "key": "4",
+    "keycode": 0,
+    "dispatcher": "movetoworkspace",
+    "arg": "4",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 65,
+    "key": "5",
+    "keycode": 0,
+    "dispatcher": "movetoworkspace",
+    "arg": "5",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 65,
+    "key": "6",
+    "keycode": 0,
+    "dispatcher": "movetoworkspace",
+    "arg": "6",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 65,
+    "key": "7",
+    "keycode": 0,
+    "dispatcher": "movetoworkspace",
+    "arg": "7",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 65,
+    "key": "8",
+    "keycode": 0,
+    "dispatcher": "movetoworkspace",
+    "arg": "8",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 65,
+    "key": "9",
+    "keycode": 0,
+    "dispatcher": "movetoworkspace",
+    "arg": "9",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 65,
+    "key": "0",
+    "keycode": 0,
+    "dispatcher": "movetoworkspace",
+    "arg": "10",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 64,
+    "key": "mouse_down",
+    "keycode": 0,
+    "dispatcher": "workspace",
+    "arg": "e+1",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 64,
+    "key": "mouse_up",
+    "keycode": 0,
+    "dispatcher": "workspace",
+    "arg": "e-1",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 0,
+    "key": "XF86AudioRaiseVolume",
+    "keycode": 0,
+    "dispatcher": "exec",
+    "arg": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 0,
+    "key": "XF86AudioMute",
+    "keycode": 0,
+    "dispatcher": "exec",
+    "arg": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 64,
+    "key": "T",
+    "keycode": 0,
+    "dispatcher": "exec",
+    "arg": "gnome-terminal",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 12,
+    "key": "T",
+    "keycode": 0,
+    "dispatcher": "exec",
+    "arg": "gnome-terminal",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 64,
+    "key": "SUPER_L",
+    "keycode": 0,
+    "dispatcher": "exec",
+    "arg": "noctalia msg panel-toggle launcher",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 64,
+    "key": "R",
+    "keycode": 0,
+    "dispatcher": "exec",
+    "arg": "noctalia msg panel-toggle launcher",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 64,
+    "key": "V",
+    "keycode": 0,
+    "dispatcher": "exec",
+    "arg": "noctalia msg panel-toggle clipboard",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 12,
+    "key": "Left",
+    "keycode": 0,
+    "dispatcher": "workspace",
+    "arg": "e-1",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 12,
+    "key": "Right",
+    "keycode": 0,
+    "dispatcher": "workspace",
+    "arg": "e+1",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 13,
+    "key": "Left",
+    "keycode": 0,
+    "dispatcher": "movetoworkspace",
+    "arg": "-1",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 13,
+    "key": "Right",
+    "keycode": 0,
+    "dispatcher": "movetoworkspace",
+    "arg": "+1",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 0,
+    "key": "Print",
+    "keycode": 0,
+    "dispatcher": "exec",
+    "arg": "noctalia msg screenshot-region --no-annotate --copy-to-clipboard --no-save-to-file",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 1,
+    "key": "Print",
+    "keycode": 0,
+    "dispatcher": "exec",
+    "arg": "noctalia msg screenshot-region --no-annotate --save-to-file --no-copy-to-clipboard",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 4,
+    "key": "Print",
+    "keycode": 0,
+    "dispatcher": "exec",
+    "arg": "noctalia msg screenshot-fullscreen --no-annotate --copy-to-clipboard --no-save-to-file",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 64,
+    "key": "D",
+    "keycode": 0,
+    "dispatcher": "workspace",
+    "arg": "99",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 65,
+    "key": "Left",
+    "keycode": 0,
+    "dispatcher": "movewindow",
+    "arg": "l",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 65,
+    "key": "Right",
+    "keycode": 0,
+    "dispatcher": "movewindow",
+    "arg": "r",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 65,
+    "key": "Up",
+    "keycode": 0,
+    "dispatcher": "movewindow",
+    "arg": "u",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 65,
+    "key": "Down",
+    "keycode": 0,
+    "dispatcher": "movewindow",
+    "arg": "d",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 68,
+    "key": "Left",
+    "keycode": 0,
+    "dispatcher": "resizeactive",
+    "arg": "-40 0",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 68,
+    "key": "Right",
+    "keycode": 0,
+    "dispatcher": "resizeactive",
+    "arg": "40 0",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 68,
+    "key": "Up",
+    "keycode": 0,
+    "dispatcher": "resizeactive",
+    "arg": "0 -40",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 68,
+    "key": "Down",
+    "keycode": 0,
+    "dispatcher": "resizeactive",
+    "arg": "0 40",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 64,
+    "key": "W",
+    "keycode": 0,
+    "dispatcher": "exec",
+    "arg": "~/.config/magellan-slices/magellan-slices",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 64,
+    "key": "N",
+    "keycode": 0,
+    "dispatcher": "exec",
+    "arg": "~/.config/magellan-dial/magellan-dial next",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 8,
+    "key": "Tab",
+    "keycode": 0,
+    "dispatcher": "exec",
+    "arg": "~/.config/magellan-windows/magellan-windows",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 9,
+    "key": "Tab",
+    "keycode": 0,
+    "dispatcher": "exec",
+    "arg": "~/.config/magellan-windows/magellan-windows reverse",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 64,
+    "key": "Tab",
+    "keycode": 0,
+    "dispatcher": "exec",
+    "arg": "~/.config/magellan-drop/drop.sh",
+    "description": "",
+    "submap": ""
+  },
+  {
+    "modmask": 64,
+    "key": "slash",
+    "keycode": 0,
+    "dispatcher": "exec",
+    "arg": "~/.config/magellan-atlas/magellan-atlas",
+    "description": "",
+    "submap": ""
+  }
+]

@@ -1,0 +1,15 @@
+#!/bin/bash
+BRIGHT_FILE="$HOME/.cache/brightness_level"
+NL_FILE="$HOME/.cache/nightlight_state"
+
+BRIGHT=$(cat "$BRIGHT_FILE" 2>/dev/null || echo "1.0")
+NL=$(cat "$NL_FILE" 2>/dev/null || echo "off")
+
+if [ "$NL" = "on" ]; then
+    TEMP=4500
+else
+    TEMP=6500
+fi
+
+redshift -x 2>/dev/null
+redshift -O "$TEMP" -b "$BRIGHT:$BRIGHT" -P

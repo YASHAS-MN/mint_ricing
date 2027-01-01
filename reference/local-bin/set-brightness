@@ -1,0 +1,19 @@
+#!/bin/bash
+STATE_FILE="$HOME/.cache/brightness_level"
+STEP=0.1
+DIRECTION=$1  # "up" or "down"
+
+CURRENT=$(cat "$STATE_FILE" 2>/dev/null || echo "1.0")
+
+if [ "$DIRECTION" = "up" ]; then
+    NEW=$(echo "$CURRENT + $STEP" | bc)
+else
+    NEW=$(echo "$CURRENT - $STEP" | bc)
+fi
+
+# Clamp between 0.2 and 1.0
+NEW=$(echo "if ($NEW > 1.0) 1.0 else if ($NEW < 0.2) 0.2 else $NEW" | bc)
+
+OUTPUT=$(xrandr --query | grep " connected" | cut -d" " -f1)
+xrandr --output "$OUTPUT" --brightness "$NEW"
+echo "$NEW" > "$STATE_FILE"

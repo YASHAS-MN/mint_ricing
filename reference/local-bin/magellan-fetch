@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+
+# MAGELLAN - ASCII-only system dashboard
+export LC_ALL=C
+
+if [[ -t 1 && ${TERM:-dumb} != dumb && -z ${NO_COLOR:-} ]]; then
+    C=$'\e[38;2;0;207;255m'
+    P=$'\e[38;2;199;125;255m'
+    W=$'\e[38;2;220;225;235m'
+    D=$'\e[38;2;110;129;155m'
+    G=$'\e[38;2;85;220;168m'
+    X=$'\e[0m'
+else
+    C='' P='' W='' D='' G='' X=''
+fi
+
+os=$( . /etc/os-release 2>/dev/null; printf '%s' "${PRETTY_NAME:-Linux}" )
+host=$(hostname 2>/dev/null)
+kernel=$(uname -r)
+cpu=$(awk -F ': ' '/^model name/{print $2; exit}' /proc/cpuinfo)
+cpu=${cpu%% with Radeon Graphics*}
+cpu=${cpu%% @*}
+cpu="${cpu:-Unknown CPU} ($(nproc)T)"
+
+read -r ram_total ram_available < <(awk '/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2} END{print t+0,a+0}' /proc/meminfo)
+ram_used=$(( ram_total - ram_available ))
+ram_pct=$(( ram_total > 0 ? ram_used * 100 / ram_total : 0 ))
+ram_text=$(awk -v u="$ram_used" -v t="$ram_total" 'BEGIN{printf "%.1f / %.1f GiB",u/1048576,t/1048576}')
+
+read -r disk_used disk_total disk_pct < <(df -hP / | awk 'NR==2{gsub(/%/,"",$5); print $3,$2,$5}')
+read -r up _ < /proc/uptime
+up=${up%%.*}
+uptime_text=$(printf '%dd %02dh %02dm' "$((up/86400))" "$((up/3600%24))" "$((up/60%60))")
+
+gpus=()
+if command -v lspci >/dev/null 2>&1; then
+    while IFS= read -r dev; do
+        dev=${dev% (rev *)}
+        case "$dev" in
+            *NVIDIA*) vendor=NVIDIA ;;
+            *AMD*|*ATI*) vendor=AMD ;;
+            *Intel*) vendor=Intel ;;
+            *) vendor='' ;;
+        esac
+        if [[ -n $vendor && $dev =~ \[([^][]+)\]$ ]]; then
+            dev="$vendor ${BASH_REMATCH[1]}"
+        else
+            dev=${dev/NVIDIA Corporation /NVIDIA }
+            dev=${dev/Advanced Micro Devices, Inc. /AMD }
+            dev=${dev/Intel Corporation /Intel }
+        fi
+        dev=${dev/ Series \/ Radeon Vega Mobile Series/}
+        gpus+=("$dev")
+    done < <(lspci | sed -nE 's/^.*(VGA compatible controller|3D controller|Display controller): //p')
+fi
+
+bar() {
+    local n=$1 i
+    (( n < 0 )) && n=0
+    (( n > 100 )) && n=100
+    for ((i=0; i<10; i++)); do
+        if (( i < (n+5)/10 )); then printf '#'; else printf '.'; fi
+    done
+}
+
+cols=$(tput cols 2>/dev/null || printf '80')
+case "$cols" in ''|*[!0-9]*) cols=80;; esac
+
+line() { printf '%s+%s+%s\n' "$D" "$(printf '%75s' '' | tr ' ' '-')" "$X"; }
+header() {
+    local value=$1 left right
+    value=${value:0:73}
+    left=$(( (73-${#value})/2 ))
+    right=$(( 73-${#value}-left ))
+    printf '%s| %s%*s%s%*s%s |%s\n' "$D" "$C" "$left" '' "$value" "$right" '' "$D" "$X"
+}
+split() { printf '%s+%s+%s+%s\n' "$D" "$(printf '%23s' '' | tr ' ' '-')" "$(printf '%51s' '' | tr ' ' '-')" "$X"; }
+row() {
+    local art=$1 key=$2 value=$3
+    printf '%s| %s%21.21s%s | %s%-7.7s %s%-41.41s%s |%s\n' "$D" "$C" "$art" "$D" "$P" "$key" "$W" "$value" "$D" "$X"
+}
+meter() {
+    local label=$1 pct=$2 detail=$3
+    printf '%s| %s%-8s%s[ %s%s %s] %s%3d%%  %-44.44s%s |%s\n' "$D" "$P" "$label" "$D" "$G" "$(bar "$pct")" "$D" "$W" "$pct" "$detail" "$D" "$X"
+}
+
+if (( cols < 77 )); then
+    printf '\n%sMAGELLAN // SYSTEM TELEMETRY%s\n' "$C" "$X"
+    printf 'OS:     %s\nCPU:    %s\nRAM:    %s (%s%%)\nDISK:   %s / %s (%s%%)\nUPTIME: %s\n' "$os" "$cpu" "$ram_text" "$ram_pct" "$disk_used" "$disk_total" "$disk_pct" "$uptime_text"
+    for gpu in "${gpus[@]}"; do printf 'GPU:    %s\n' "$gpu"; done
+    printf '\n'
+    exit 0
+fi
+
+printf '\n'
+line
+header '  __  __    _    ____ _____ _     _        _    _   _'
+header ' |  \/  |  / \  / ___| ____| |   | |      / \  | \ | |'
+header ' | |\/| | / _ \| |  _|  _| | |   | |     / _ \ |  \| |'
+header ' | |  | |/ ___ \ |_| | |___| |___| |___ / ___ \| |\  |'
+header ' |_|  |_/_/   \_\____|_____|_____|_____/_/   \_\_| \_|'
+header " [ NAVIGATION CONSOLE / ${host^^} ]"
+split
+row '          N          ' 'OS' "$os"
+row '          ^          ' 'KERNEL' "$kernel"
+row '     .----+----.     ' 'CPU' "$cpu"
+row "   .'     |     '.   " 'GPU 01' "${gpus[0]:-Not detected}"
+row '  /  \    |    /  \  ' 'GPU 02' "${gpus[1]:-Not detected}"
+row 'W<--------O-------->E' 'ARCH' "$(uname -m)"
+row '  \  /    |    \  /  ' 'SHELL' "${SHELL##*/}"
+row "   '.     |     .'   " 'UPTIME' "$uptime_text"
+row "     '----+----'     " 'TIME' "$(date '+%H:%M:%S / %d %b %Y')"
+row '          v          ' '' ''
+row '          S          ' 'STATUS' 'SYSTEM ONLINE'
+split
+meter 'MEMORY' "$ram_pct" "$ram_text"
+meter 'STORAGE' "${disk_pct:-0}" "${disk_used:-?} / ${disk_total:-?} on /"
+line
+printf '\n'

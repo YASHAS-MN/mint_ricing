@@ -1,6 +1,6 @@
 # Handoff for the next assistant
 
-Read this before suggesting or changing anything.
+Read this and AGENTS.md before suggesting or changing anything. The 2027-01-01 live consolidation includes the native monitor, Atlas, charger event popup and V6 boot splash.
 
 ## The owner's design rules
 
@@ -16,7 +16,7 @@ Colours: violet `#C4B2FF`, ice blue `#8CC9FF`, gold `#FFBA6B`, soft white `#CCD6
 
 ## Declined, do not offer again
 
-Focus mode on the compass, a flute tuner, larger gaps, coloured borders, terminal blur, album art in the compass.
+Focus mode on the compass, a flute tuner, larger gaps, coloured borders, terminal blur, album art in the compass, custom sounds (usually muted), and time-based wallpaper rotation (the wallpaper scroller is preferred).
 
 ## How each part works
 
@@ -26,25 +26,26 @@ Focus mode on the compass, a flute tuner, larger gaps, coloured borders, termina
 - **Drop-down:** a separate GNOME Terminal server with its own app id on a Hyprland special workspace. Its own small dconf database, `magellandrop`, is meant to hide the title bar: `DCONF_PROFILE=~/.config/magellan-drop/profile dconf write /org/gnome/terminal/legacy/headerbar '@mb false'`. The installer does not do this step.
 - **Dial:** one C file, a 420 px shared-memory surface on the bottom layer, no GPU context. It wakes once a minute, or when music, windows or signals change. Music bars come from cava, only while something plays and the dial is visible. Position and GitHub name are in `dial.conf`.
 - **Lock screen:** `switch.py` edits only the `lockscreen*` sections of Noctalia's settings and adds a local widget plugin. Noctalia still does the locking and the password check. `draw.py` makes the pictures from the dial's look.
-- **Volume and brightness:** `magellan-level` sleeps on PulseAudio events and the kernel's backlight events, so it catches keys, knobs, the bar and apps. It has no surface while hidden, ignores other outputs and the first 3 seconds after login. `on.sh` turns off only `osd.kinds.volume_output` and `osd.kinds.brightness` in Noctalia (`osd.kinds.volume` must stay on: it also carries the microphone popup). `off.sh` restores both. This is an experiment the owner is still judging.
+- **Volume and brightness:** `magellan-level` sleeps on PulseAudio events and the kernel's backlight events, so it catches keys, knobs, the bar and apps. It has no surface while hidden, ignores other outputs and the first 3 seconds after login. `on.sh` turns off only `osd.kinds.volume_output` and `osd.kinds.brightness` in Noctalia (`osd.kinds.volume` must stay on: it also carries the microphone popup). `off.sh` restores both. The user has approved the design and tested the charger addition. It uses the existing event loop and the same compass with gold on connection and lavender on disconnection; no extra daemon or polling loop. `test-power.c` tests adapter transitions and duplicate suppression.
 - **Bar and popups:** `magellan-panels/on.sh` installs the colour scheme (`~/.config/noctalia/palettes/Magellan.json`), applies `look.tsv` key by key and saves the old values to `before.json`; `off.sh` restores them. Popups float instead of being attached, because attached ones inherit the bar's transparency. Blur is a Hyprland layer rule for `noctalia-panel` only; the bar, dock and windows keep theirs.
-- **Login screen:** slick-greeter, one picture and one config file. It cannot show a moving compass. Scripts are ready; the owner runs them.
+- **Login screen:** slick-greeter, one picture and one config file. It cannot show a moving compass. The owner has installed the custom login and lock screen. Do not propose them as new projects.
 - **Noctalia:** see `reference/noctalia/changed-keys.md`.
 
 ## Known limits
 
 - Everything is laid out for one 1920x1080 screen; the lock screen is written for output `eDP-1`.
 - The dial's code face reads GitHub's public page, which may change; it then keeps the last good data.
-- The hexagon monitor on the home screen is a separate widget and is not in this repository. The reference files still start it.
+- The native monitor is now in `config/desktop-widget`; the owner runs its C binary on login. Preserve the Tux crop, fonts, layout and click-through. The user-supplied Tux image is not included. The Python original remains a reference.
 - `install.sh` was tested in an empty home folder with stand-ins for Hyprland and Noctalia, not on a second real computer.
 - The volume compass has not been tested across a login, a sound server restart, or with an external monitor's own brightness.
-- The login screen was tested in slick-greeter's test mode only.
+- The owner uses the custom login screen; other hardware remains untested.
 - Not pressed by hand by the assistant that built them: Super+Tab and Super+Shift+S.
 
-## Open ideas
+## Final additions and wiring
 
-- Title cards: a small line naming the film for three seconds when a cinema wallpaper appears.
-- One living accent: the compass arc and hexagon outlines take one colour from the wallpaper.
-- Wallpapers that follow the time of day.
-- Boot splash in the same look. Needs the owner's password, so prepare it as a script with an undo.
-- Own popups in place of Noctalia's: its colours, corners, outlines, opacity and placement are settings, but the layout (icon column, cards, rows, filled pink disconnect button) is built in.
+- Atlas: `config/magellan-atlas`, Super+/, reads active bindings once per open. User built and used it; no resident daemon. Existing layer blur settings are unchanged.
+- Static Plymouth V6: `boot/magellan`, smaller graphic and elegant MAGELLAN wordmark, no slogan, animation or artificial delay. Owner confirmed boot; repeat flash during display handoff remains accepted. Keep the original backup, and never apply or undo automatically. No GRUB changes.
+- Obsidian: optional XWayland desktop entry in `reference/applications`; this solved the native Wayland cursor artifact without global damage tracking changes.
+- Terminal screentime: reference script uses Noctalia's state, not the old disabled tracker. The dial has its own separate tracker.
+- Keep the repository current using AGENTS.md and the maintenance script. The checkout is not the live config. Update portable templates, not personal settings.
+- PhoneBox is a separate personal program and is not distributed. The native monitor's asset must be furnished locally. Resource measurements are in docs/BENCHMARKS.md.

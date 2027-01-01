@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+
+import os
+import socket
+import json
+import subprocess
+import time
+
+socket_path = (
+    os.environ["XDG_RUNTIME_DIR"]
+    + "/hypr/"
+    + os.environ["HYPRLAND_INSTANCE_SIGNATURE"]
+    + "/.socket2.sock"
+)
+
+def update_bar():
+    try:
+        workspace = json.loads(
+            subprocess.check_output(
+                ["hyprctl", "-j", "activeworkspace"]
+            )
+        )
+
+        mode = "off" if workspace["windows"] == 0 else "on"
+
+        subprocess.run(
+            ["noctalia", "msg", "bar-auto-hide-set", mode],
+            stdout=subprocess.DEVNULL
+        )
+    except Exception:
+        pass
+
+while True:
+    try:
+        with socket.socket(socket.AF_UNIX) as sock:
+            sock.connect(socket_path)
+            update_bar()
+
+            for event in sock.makefile():
+                if event.startswith((
+                    "workspace",
+                    "openwindow",
+                    "closewindow",
+                    "movewindow",
+                    "focusedmon"
+                )):
+                    update_bar()
+    except OSError:
+        time.sleep(2)

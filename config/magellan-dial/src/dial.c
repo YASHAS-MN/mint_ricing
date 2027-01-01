@@ -144,7 +144,7 @@ static void fitted(float cx, float base, const char *s, float size, Rgb c, float
 }
 
 // ---------- settings and sun ----------
-static double lat = 0, lon = 0; static int posx = 330, posy = 540; static char dir[512], github[40];
+static double lat = 22.5667, lon = 88.3667; static int posx = 330, posy = 540; static char dir[512], github[40];
 static void settings(void) {
     char p[600], line[256], name[64], zone[128] = ""; bool a = false, b = false;
     ssize_t n = readlink("/etc/localtime", p, sizeof p - 1); if (n > 0) { p[n] = 0; char *z = strstr(p, "zoneinfo/"); if (z) snprintf(zone, sizeof zone, "%s", z + 9); }

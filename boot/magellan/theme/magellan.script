@@ -1,0 +1,49 @@
+// MAGELLAN: static, immediate, no animation or boot delay.
+Window.SetBackgroundTopColor(0, 0, 0);
+Window.SetBackgroundBottomColor(0, 0, 0);
+W = Window.GetWidth(); H = Window.GetHeight();
+X0 = Window.GetX(); Y0 = Window.GetY();
+S = H / 1080; if (W / 1920 < S) S = W / 1920;
+
+fun load(name) {
+  local.i = Image(name);
+  if (S > 0.99 && S < 1.01) return i;
+  return i.Scale(Math.Int(i.GetWidth() * S), Math.Int(i.GetHeight() * S));
+}
+fun put(img, cy, z) {
+  local.s = Sprite(img);
+  s.SetPosition(Math.Int(X0 + W / 2 - img.GetWidth() / 2), Math.Int(Y0 + cy * S + (H - 1080 * S) / 2 - img.GetHeight() / 2), z);
+  s.SetOpacity(1);
+  return s;
+}
+compass = put(load("compass.png"), 448, 1);
+name = put(load("name.png"), 724, 4);
+
+// Keep the refresh callback for screen updates; no per-frame artwork changes.
+fun refresh() { }
+Plymouth.SetRefreshFunction(refresh);
+
+// Disk password, questions and messages still work.
+ask.box = Sprite();  ask.dots = Sprite();  msg = Sprite();
+fun line(s, str, y, r, g, b) {
+  local.i = Image.Text(str, r, g, b, 1, "Sans 14");
+  s.SetImage(i);
+  s.SetPosition(Math.Int(X0 + W / 2 - i.GetWidth() / 2), Math.Int(Y0 + H - (1080 - y) * S), 10);
+  s.SetOpacity(1);
+}
+fun password(prompt, n) {
+  local.d = "";  for (local.i = 0; i < n && i < 32; i++) d = d + "*";
+  line(ask.box, prompt, 960, 0.9, 0.87, 0.98);
+  line(ask.dots, d + " ", 995, 0.95, 0.72, 0.36);
+}
+fun question(prompt, entry) { password(prompt, 0); line(ask.dots, entry + " ", 995, 0.95, 0.72, 0.36); }
+fun normal() {
+  ask.box.SetOpacity(0);  ask.dots.SetOpacity(0);
+}
+fun message(text) { line(msg, text, 1025, 0.6, 0.55, 0.72); }
+fun nomessage(text) { msg.SetOpacity(0); }
+Plymouth.SetDisplayPasswordFunction(password);
+Plymouth.SetDisplayQuestionFunction(question);
+Plymouth.SetDisplayNormalFunction(normal);
+Plymouth.SetDisplayMessageFunction(message);
+Plymouth.SetHideMessageFunction(nomessage);
